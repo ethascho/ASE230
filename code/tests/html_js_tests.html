@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>API Tests</title>
+  <style>
+    body { font-family: system-ui, Arial; margin: 20px; }
+    pre  { background: #111; color: #0f0; padding: 12px; overflow: auto; }
+    button { margin: 4px; }
+  </style>
+</head>
+<body>
+<h1>Project 1 – HTML/JS Tests</h1>
+
+<button id="btnList">GET /students</button>
+<button id="btnAdd">POST /students</button>
+<button id="btnLogin">POST /auth/login</button>
+<button id="btnProfile">GET /auth/profile</button>
+<button id="btnGetOne">GET /students/{id}</button>
+<button id="btnUpdate">PUT /students/{id}</button>
+<button id="btnDelete">DELETE /students/{id}</button>
+<button id="btnLogout">POST /auth/logout</button>
+
+<pre id="out">Ready…</pre>
+
+<script>
+const base = '/project1/code/index.php';
+let token = '';
+
+function show(x) {
+  document.getElementById('out').textContent =
+    (typeof x === 'string') ? x : JSON.stringify(x, null, 2);
+}
+
+// GET /students
+document.getElementById('btnList').onclick = async () => {
+  const r = await fetch(base + '/students');
+  show(await r.json());
+};
+
+// POST /students
+document.getElementById('btnAdd').onclick = async () => {
+  const r = await fetch(base + '/students', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Alice', age: 21, major: 'Math' })
+  });
+  show(await r.json());
+};
+
+// POST /auth/login
+document.getElementById('btnLogin').onclick = async () => {
+  const r = await fetch(base + '/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'student',
+      password: 'pass123'
+    })
+  });
+  const j = await r.json();
+  token = j.data?.token || '';
+  show(j);
+};
+
+// GET /auth/profile
+document.getElementById('btnProfile').onclick = async () => {
+  const r = await fetch(base + '/auth/profile', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  show(await r.json());
+};
+
+// GET /students/{id}
+document.getElementById('btnGetOne').onclick = async () => {
+  const id = prompt('Enter student id:');
+  if (!id) return;
+  const r = await fetch(base + '/students/' + id);
+  show(await r.json());
+};
+
+// PUT /students/{id}
+document.getElementById('btnUpdate').onclick = async () => {
+  const id = prompt('Enter student id to update:');
+  if (!id) return;
+  const r = await fetch(base + '/students/' + id, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Updated Name', age: 23, major: 'CS' })
+  });
+  show(await r.json());
+};
+
+// DELETE /students/{id}
+document.getElementById('btnDelete').onclick = async () => {
+  const id = prompt('Enter student id to delete:');
+  if (!id) return;
+  const r = await fetch(base + '/students/' + id, { method: 'DELETE' });
+  show(await r.json());
+};
+
+// POST /auth/logout
+document.getElementById('btnLogout').onclick = async () => {
+  const r = await fetch(base + '/auth/logout', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  show(await r.json());
+  token = '';
+  alert('Logged out — token cleared!');
+};
+</script>
+</body>
+</html>
